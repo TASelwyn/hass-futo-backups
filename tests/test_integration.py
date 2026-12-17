@@ -149,3 +149,32 @@ async def test_auth_failure_starts_reauth(hass: HomeAssistant, aioclient_mock) -
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert any(f["context"]["source"] == config_entries.SOURCE_REAUTH for f in flows)
+
+
+async def test_remove_entry_logs_out(hass: HomeAssistant, aioclient_mock) -> None:
+    aioclient_mock.get(f"{API}/repository", json={"repositories": [REPO]})
+    aioclient_mock.get(f"{API}/auth/logout", status=302, headers={"Location": "https://accounts.futo.cloud/logout"})
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="user-1", data={"access_token": "tok", "user_id": "user-1"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+
+    logout = [c for c in aioclient_mock.mock_calls if str(c[1]).endswith("/auth/logout")]
+    assert len(logout) == 1
+    assert logout[0][3]["Cookie"] == "yucca-access-token=tok"
+
+
+async def test_remove_entry_survives_logout_error(hass: HomeAssistant, aioclient_mock) -> None:
+    aioclient_mock.get(f"{API}/repository", json={"repositories": [REPO]})
+    aioclient_mock.get(f"{API}/auth/logout", status=500)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="user-1", data={"access_token": "tok", "user_id": "user-1"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_get_entry(entry.entry_id) is None

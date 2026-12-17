@@ -101,6 +101,29 @@ class FutoBackupsApi:
             reason=data.get("reason"),
         )
 
+    async def logout(self) -> None:
+        """Delete this session at FUTO (GET /auth/logout).
+
+        The server deletes the session row, clears the cookie and answers with a
+        redirect to the OIDC end-session page. That redirect is for browsers, so
+        do not follow it. 401 means the session is already gone.
+        """
+        if not self._token:
+            return
+        try:
+            async with self._session.get(
+                f"{API_BASE}/auth/logout",
+                headers={"Cookie": f"{ACCESS_TOKEN_COOKIE}={self._token}"},
+                allow_redirects=False,
+                timeout=REQUEST_TIMEOUT,
+            ) as resp:
+                if resp.status in (401, 403):
+                    return
+                if resp.status >= 400:
+                    raise FutoBackupsError(f"Logout failed: HTTP {resp.status}")
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            raise FutoBackupsError(f"Connection error: {err}") from err
+
     async def get_repositories(self) -> list[dict[str, Any]]:
         data = await self._request("GET", "/repository")
         return list(data.get("repositories", []))
