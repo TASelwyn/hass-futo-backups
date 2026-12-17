@@ -1,6 +1,7 @@
 {
   "domain": "futo_backups",
   "name": "FUTO Backups",
+  "categories": ["computers_network.monitoring"],
   "codeowners": ["@TASelwyn"],
   "config_flow": true,
   "documentation": "https://github.com/TASelwyn/hass-futo-backups",
