@@ -1,0 +1,12 @@
+{
+  "domain": "futo_backups",
+  "name": "FUTO Backups",
+  "codeowners": ["@TASelwyn"],
+  "config_flow": true,
+  "documentation": "https://github.com/TASelwyn/hass-futo-backups",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/TASelwyn/hass-futo-backups/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

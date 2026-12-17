@@ -1,0 +1,57 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Sign in to FUTO Backups again",
+        "description": "The FUTO Backups session is no longer valid. Select Submit to start a new sign-in."
+      }
+    },
+    "progress": {
+      "wait_for_device": "Open {url} and confirm the code **{code}**. Then sign in with your FUTO account. This window continues when the sign-in is complete."
+    },
+    "abort": {
+      "already_configured": "This FUTO account is already configured.",
+      "cannot_connect": "Cannot connect to backups.futo.cloud.",
+      "expired": "The sign-in code expired. Start again.",
+      "access_denied": "The sign-in was denied.",
+      "login_failed": "The sign-in failed. Check the Home Assistant log.",
+      "wrong_account": "You signed in with a different FUTO account.",
+      "reauth_successful": "Sign-in updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FUTO Backups options",
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_backup": { "name": "Last backup" },
+      "last_backup_status": {
+        "name": "Last backup status",
+        "state": {
+          "complete": "Complete",
+          "warn": "Warning",
+          "failed": "Failed",
+          "cancelled": "Cancelled",
+          "incomplete": "Incomplete"
+        }
+      },
+      "last_started": { "name": "Last started" },
+      "last_backup_duration": { "name": "Last backup duration" },
+      "backup_size": { "name": "Backup size" },
+      "stored_size": { "name": "Stored size" },
+      "object_count": { "name": "Object count" }
+    },
+    "binary_sensor": {
+      "problem": { "name": "Backup problem" },
+      "running": { "name": "Backup running" },
+      "schedule_paused": { "name": "Schedule paused" }
+    }
+  }
+}
