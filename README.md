@@ -8,7 +8,7 @@ A custom integration that shows the status of your [FUTO Backups](https://backup
 
 ## Features
 - One device for each backup repository on your account: Immich, the standalone container, desktop apps, restic, and so on. New repositories appear automatically.
-- Sign in with your FUTO account through a device code. You never type your password into Home Assistant.
+- Connect with a read-only FUTO API token (recommended), or sign in with your FUTO account through a device code. You never type your password into Home Assistant.
 - Read-only. The integration cannot start, change or delete backups.
 
 ### Entities (per repository)
@@ -36,13 +36,30 @@ A custom integration that shows the status of your [FUTO Backups](https://backup
 2. Restart Home Assistant.
 
 ## Setup
-1. Go to **Settings > Devices & services > Add integration** and select **FUTO Backups**.
-2. Open the link that is shown, check that the code matches, and sign in with your FUTO account.
-3. The setup continues automatically after you sign in.
+Go to **Settings > Devices & services > Add integration** and select **FUTO Backups**. Then select a connection method.
+
+### API token (recommended)
+1. On the FUTO Backups site, open [API tokens](https://backups.futo.cloud/dashboard/api-tokens) and create a token.
+2. Set **Backups** to **Read**. This is the scope `repositories:read`. Optional: set **Account** to **Read** (`account:read`). The integration needs it only if your account has no backups yet.
+3. Do not give write access. Select an expiry date, or select no expiry.
+4. Copy the token (it starts with `fbt_`). FUTO shows it only once.
+5. Paste the token into Home Assistant.
+
+An API token is better than a device sign-in:
+- It is read-only. A device session has full access to your account.
+- It does not link to your Immich connection, so it does not show as an Immich session in FUTO.
+- You can see when it was last used, and you can revoke it on the API tokens page.
+
+### Device code
+1. Open the link that is shown, check that the code matches, and sign in with your FUTO account.
+2. The setup continues automatically after you sign in.
+
+### Change the connection
+To change from a device sign-in to an API token, or to replace a token, open the integration and select **⋮ > Reconfigure**. If the old connection was a device sign-in, the integration ends that session at FUTO.
+
+If the token expires or FUTO revokes it, Home Assistant asks you to connect again.
 
 To change the update interval (default 5 minutes, minimum 1 minute), open the integration's options.
-
-If FUTO ends the session, Home Assistant asks you to sign in again.
 
 ## Example: notify when a backup has a problem
 ```yaml
@@ -61,7 +78,12 @@ automation:
 ```
 
 ## How it works
-The integration polls `GET https://backups.futo.cloud/api/repository`. To sign in, it uses the OIDC device flow of the FUTO Backups API (`/api/auth/oidc/device/authorize` and `/api/auth/oidc/device/token`), the same flow that Immich and the FUTO apps use. Home Assistant stores the session token in the config entry. To end the session, remove the integration and sign out of the session in your FUTO account.
+The integration polls `GET https://backups.futo.cloud/api/repository`.
+
+- **API token:** sent as `Authorization: Bearer fbt_...`. FUTO has no endpoint that lets a token revoke itself. When you remove the integration, revoke the token on the API tokens page.
+- **Device code:** uses the OIDC device flow of the FUTO Backups API (`/api/auth/oidc/device/authorize` and `/api/auth/oidc/device/token`), the same flow that Immich and the FUTO apps use. When you remove the integration, it logs the session out at FUTO.
+
+Home Assistant stores the token in the config entry (and so in Home Assistant backups).
 
 ## License
 [MIT](LICENSE)

@@ -39,7 +39,8 @@ class FutoBackupsCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         try:
             repos = await self.api.get_repositories()
         except FutoBackupsAuthError as err:
-            raise ConfigEntryAuthFailed("FUTO Backups session is no longer valid") from err
+            # 401: token revoked or expired. 403: API token lacks repositories:read.
+            raise ConfigEntryAuthFailed(f"FUTO Backups token is no longer valid: {err}") from err
         except FutoBackupsError as err:
             raise UpdateFailed(str(err)) from err
         return {repo["id"]: repo for repo in repos if "id" in repo}

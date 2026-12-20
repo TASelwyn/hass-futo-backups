@@ -1,10 +1,47 @@
 {
   "config": {
     "step": {
+      "user": {
+        "title": "Connect FUTO Backups",
+        "description": "Select how Home Assistant connects to your FUTO Backups account. An API token is recommended: it is read-only, you can set an expiry date, and you can revoke it at any time.",
+        "menu_options": {
+          "api_token": "Use an API token (recommended)",
+          "login": "Sign in with a device code"
+        }
+      },
       "reauth_confirm": {
-        "title": "Sign in to FUTO Backups again",
-        "description": "The FUTO Backups session is no longer valid. Select Submit to start a new sign-in."
+        "title": "Connect FUTO Backups again",
+        "description": "The FUTO Backups token is no longer valid. It was revoked, it expired, or it does not have the necessary scope. Select how to connect again.",
+        "menu_options": {
+          "api_token": "Use an API token (recommended)",
+          "login": "Sign in with a device code"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the FUTO Backups connection",
+        "description": "Select the new connection method. If the old connection was a device sign-in, Home Assistant ends that session at FUTO.",
+        "menu_options": {
+          "api_token": "Use an API token (recommended)",
+          "login": "Sign in with a device code"
+        }
+      },
+      "api_token": {
+        "title": "FUTO Backups API token",
+        "description": "Open [API tokens]({url}) on the FUTO Backups site and create a token. Set **Backups** to **Read** (scope `{scope}`). You can also set **Account** to **Read**. Do not give write access. Copy the token: FUTO shows it only once.",
+        "data": {
+          "api_token": "API token"
+        },
+        "data_description": {
+          "api_token": "The token starts with fbt_."
+        }
       }
+    },
+    "error": {
+      "invalid_token_format": "This is not a FUTO Backups API token. A token starts with fbt_.",
+      "invalid_auth": "FUTO did not accept the token. It is incorrect, expired or revoked.",
+      "missing_scope": "The token cannot read backups. Create a token with Backups set to Read.",
+      "account_id_unknown": "Cannot identify the FUTO account because it has no backups yet. Create a token that also has Account set to Read.",
+      "cannot_connect": "Cannot connect to backups.futo.cloud."
     },
     "progress": {
       "wait_for_device": "Open {url} and confirm the code **{code}**. Then sign in with your FUTO account. This window continues when the sign-in is complete."
@@ -15,8 +52,9 @@
       "expired": "The sign-in code expired. Start again.",
       "access_denied": "The sign-in was denied.",
       "login_failed": "The sign-in failed. Check the Home Assistant log.",
-      "wrong_account": "You signed in with a different FUTO account.",
-      "reauth_successful": "Sign-in updated."
+      "wrong_account": "The token or sign-in is for a different FUTO account.",
+      "reauth_successful": "Connection updated.",
+      "reconfigure_successful": "Connection updated."
     }
   },
   "options": {
